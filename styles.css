@@ -1,0 +1,1596 @@
+:root {
+  --bg: #05070c;
+  --bg-panel: #0d1420;
+  --bg-panel-alt: #131c2b;
+  --border: #253449;
+  --border-soft: #25344980;
+  --text: #eaf2ff;
+  --text-dim: #7e93ad;
+
+  --blue: #7d93ff;
+  --blue-strong: #aebaff;
+  --blue-dim: rgba(125, 147, 255, 0.16);
+
+  --amber: #ffab4a;
+  --amber-strong: #ffc482;
+  --amber-dim: rgba(255, 171, 74, 0.16);
+
+  --accent: var(--blue);
+  --accent-strong: var(--blue-strong);
+  --accent-dim: var(--blue-dim);
+  --accent-glow: rgba(125, 147, 255, 0.4);
+
+  --warn: var(--amber);
+  --warn-dim: var(--amber-dim);
+  --danger: #ff6b6b;
+  --danger-dim: rgba(255, 107, 107, 0.18);
+  --positive: #5be0a0;
+
+  --ink: #0a0e16;
+  --radius: 16px;
+  --radius-pill: 999px;
+  --font-display: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 14px;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 12% 92%, rgba(150, 90, 255, 0.07), transparent 50%),
+    radial-gradient(ellipse at top, rgba(125, 147, 255, 0.09), transparent 55%),
+    radial-gradient(1.5px 1.5px at 20px 30px, #cdefff, transparent),
+    radial-gradient(1px 1px at 60px 90px, #cdefff, transparent),
+    radial-gradient(1px 1px at 130px 40px, rgba(205, 239, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 170px 120px, #cdefff, transparent),
+    radial-gradient(1px 1px at 40px 160px, rgba(205, 239, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 190px 20px, #cdefff, transparent),
+    radial-gradient(1px 1px at 95px 190px, rgba(205, 239, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 10px 115px, #cdefff, transparent),
+    radial-gradient(2px 2px at 150px 175px, rgba(205, 239, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 205px 205px, #cdefff, transparent),
+    radial-gradient(1px 1px at 110px 10px, rgba(205, 239, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 5px 200px, #cdefff, transparent);
+  background-repeat:
+    no-repeat, no-repeat,
+    repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+  background-size:
+    100% 100%, 100% 100%,
+    220px 220px, 220px 220px, 220px 220px, 220px 220px, 220px 220px, 220px 220px,
+    220px 220px, 220px 220px, 220px 220px, 220px 220px, 220px 220px, 220px 220px;
+  background-attachment: fixed;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ---------------- Toolbar ---------------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  background: linear-gradient(180deg, var(--bg-panel), #080d16);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.app-version {
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.update-banner[hidden] { display: none; }
+.update-banner {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 10px 16px;
+  background: var(--warn); color: var(--ink); font-weight: 600; font-size: 0.9rem;
+}
+.update-banner button {
+  background: var(--ink); color: var(--warn); border: 1px solid var(--ink);
+  padding: 5px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+}
+.update-banner button:hover { background: #000; }
+
+.logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.logo-ring {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--amber);
+  border-top-color: transparent;
+  border-radius: 50%;
+  opacity: 0.7;
+  animation: logo-spin 5s linear infinite;
+}
+
+@keyframes logo-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.logo-icon {
+  position: relative;
+  fill: var(--amber-dim);
+  stroke: var(--amber-strong);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(255, 171, 74, 0.4));
+  flex-shrink: 0;
+}
+
+/* Shared icon styling for buttons/tabs */
+.icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.toolbar-spacer { flex: 1; }
+
+.autosave-status {
+  font-family: var(--font-display);
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  min-width: 190px;
+  text-align: right;
+}
+
+button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 7px 16px;
+  font-size: 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+button:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--ink);
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+button:active { transform: scale(0.96); }
+button.primary { background: var(--blue); border-color: var(--blue); color: var(--ink); }
+button.danger:hover { background: var(--danger); border-color: var(--danger); color: var(--ink); box-shadow: 0 0 18px rgba(255, 107, 107, 0.4); }
+
+/* ---------------- Main layout ---------------- */
+.main-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 14px;
+  padding: 14px;
+}
+/* Same [hidden]-loses-to-author-styles issue as .psionoj-list[hidden]
+   and .field-grid label[hidden] above - .main-layout and .editor both
+   set their own `display`, which beats the UA stylesheet's
+   [hidden]{display:none} for #builderView/#helpView (the Builder/Help
+   tab views). */
+#builderView[hidden],
+#helpView[hidden] {
+  display: none;
+}
+.help-view {
+  margin: 14px;
+}
+
+.sidebar {
+  position: relative;
+  width: 250px;
+  flex-shrink: 0;
+  background: linear-gradient(160deg, var(--bg-panel), #0a121f);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  padding: 18px 16px;
+  overflow-y: auto;
+}
+
+.sidebar h2, .summary-panel h2 {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: var(--blue);
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  margin: 0 0 14px;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.vehicle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vehicle-list li {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  border: 1px solid transparent;
+  word-break: break-word;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vehicle-list li:hover { background: var(--bg-panel-alt); }
+.vehicle-list li.selected {
+  background: var(--blue-dim);
+  border-color: var(--blue);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+.vehicle-list li .dirty-dot {
+  color: var(--amber);
+  margin-left: 4px;
+  animation: blip 1.4s ease-in-out infinite;
+  display: inline-block;
+}
+
+@keyframes blip {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.editor {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 22px 26px;
+  background: rgba(11, 17, 27, 0.55);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.empty-state:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-dim);
+  gap: 4px;
+  text-align: center;
+  font-family: var(--font-display);
+}
+
+.empty-state p { margin: 0; }
+.empty-state-hint { font-size: 13px; }
+.empty-state-hint strong { color: var(--accent); }
+
+/* ---------------- Holographic gyroscope core (empty state) ---------------- */
+.hologram {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 16px;
+  perspective: 700px;
+}
+
+.holo-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--blue-strong), var(--blue) 55%, #2a3a7a 100%);
+  box-shadow: 0 0 30px 10px var(--accent-glow), inset -4px -4px 10px rgba(0, 0, 0, 0.35);
+  animation: blip 2.4s ease-in-out infinite;
+}
+
+.holo-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  border: 4px solid var(--blue);
+  box-shadow: 0 0 20px var(--accent-glow);
+  opacity: 0.65;
+}
+.holo-ring-1 { animation: holo-spin-1 6s linear infinite; }
+.holo-ring-2 {
+  width: 190px; height: 190px; margin: -95px 0 0 -95px;
+  border-color: var(--amber);
+  opacity: 0.5;
+  box-shadow: 0 0 20px rgba(255, 171, 74, 0.4);
+  animation: holo-spin-2 9s linear infinite;
+}
+.holo-ring-3 {
+  width: 110px; height: 110px; margin: -55px 0 0 -55px;
+  border-color: var(--blue-strong);
+  opacity: 0.55;
+  animation: holo-spin-3 4.5s linear infinite;
+}
+
+@keyframes holo-spin-1 {
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+@keyframes holo-spin-2 {
+  from { transform: rotateX(72deg) rotateY(20deg) rotateZ(60deg); }
+  to { transform: rotateX(72deg) rotateY(20deg) rotateZ(-300deg); }
+}
+@keyframes holo-spin-3 {
+  from { transform: rotateY(75deg) rotateZ(30deg); }
+  to { transform: rotateY(75deg) rotateZ(390deg); }
+}
+
+.summary-panel {
+  position: relative;
+  width: 330px;
+  flex-shrink: 0;
+  background: linear-gradient(200deg, var(--bg-panel), #0a121f);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  padding: 18px 16px;
+  overflow-y: auto;
+}
+
+/* Bottom action button - deliberately NOT pill-shaped (unlike the h2
+   section badges above it, e.g. "Summary") so it doesn't read as just
+   another label. Full-width, squared-off corners, outlined rather than
+   filled, set off from the content above by margin alone. */
+.repository-btn {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: 20px;
+  border-radius: 8px;
+  background: transparent;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.repository-btn:hover {
+  background: var(--blue);
+  color: var(--ink);
+}
+
+/* ---------------- Tabs ---------------- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+}
+
+.tab-btn:hover { background: var(--bg-panel); color: var(--text); box-shadow: none; }
+.tab-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--ink);
+  animation: tab-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes tab-pulse {
+  0%, 100% { box-shadow: 0 0 10px var(--accent-glow); }
+  50% { box-shadow: 0 0 20px var(--accent-glow); }
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Secondary tab strip nested inside a tab-panel (e.g. Equipment's Weapons /
+   Armor & Shields / Gear split) - visually smaller/quieter than the main tabs. */
+.subtabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.subtab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 5px 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+}
+.subtab-btn:hover { background: var(--bg-panel); color: var(--text); box-shadow: none; }
+.subtab-btn.active {
+  background: var(--bg-panel-alt);
+  border-color: var(--blue);
+  color: var(--accent-strong);
+}
+.subtab-panel { display: none; }
+.subtab-panel.active { display: block; }
+
+h3 {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  background: var(--amber);
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  margin: 0 0 14px;
+  box-shadow: 0 0 12px rgba(255, 171, 74, 0.3);
+}
+
+/* Hero Name/Archetype/Profession/Player/Campaign and Health/Resolve/SR/DR/
+   Move/Max Load: the label itself is a small pill badge (same look as the
+   h3 section headers), sitting above the plain value box - not merged into
+   one chip, just a styled label. */
+.charsheet-pill-label {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: var(--amber);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+/* Attributes & Skills header + Total Pts/XP side by side, on the same line -
+   the header on the left, the stacked pair on the right. */
+.charsheet-skills-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.charsheet-skills-header h3 { margin-bottom: 0; }
+
+/* Total Pts/XP: two rows (label left, value right on each), stacked one
+   above the other. */
+.charsheet-pts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.charsheet-pts-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.charsheet-pts-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+  width: 62px;
+}
+.charsheet-pts-row input {
+  width: 50px;
+  padding: 3px 6px;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------------- Forms ---------------- */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+/* The Name field sits alone above the Base Effect card, so the generic
+   auto-fit grid would stretch its single column - and the input inside
+   it - across the full editor width. Psiono names are short; cap it. */
+.field-grid.name-field {
+  grid-template-columns: minmax(220px, 360px);
+}
+
+/* Health/Resolve/SR/DR/Move/Max Load: six short static readouts meant to sit
+   on one line, so the columns are much narrower than the default field-grid
+   (which is sized for longer text fields like Hero Name/Archetype). */
+.charsheet-vitals-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+/* align-items: center (not stretch, the default) would stop the input from
+   filling the column's width, letting it fall back to its wide intrinsic
+   size and overflow into the next column - center only the pill label
+   (which has its own explicit fit-content width, so stretch doesn't affect
+   it) via align-self, and center the input's text instead of the box. */
+.charsheet-vitals-grid .charsheet-pill-label { align-self: center; }
+.charsheet-vitals-grid input { text-align: center; }
+.charsheet-vitals-grid > * { min-width: 0; }
+/* Health/DR and Resolve/SR share one grid column each, stacked. */
+.charsheet-vitals-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* WSPB v2's Base Effect fieldset toggles several <label> fields' `hidden`
+   attribute via JS (dial/value/tier inputs, DR/SR AP, Target Tier). Same
+   [hidden]-loses-to-author-styles issue as .psionoj-list[hidden] above -
+   the bare `label` rule below beats the UA stylesheet's [hidden]{display:
+   none}, so it needs its own explicit override. */
+.field-grid label[hidden] {
+  display: none;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+}
+
+.checkbox-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+}
+
+/* WSPB v2's Operations multi-select: a wrapping row of plain checkboxes
+   under their own label, distinct from .field-grid's input columns. */
+.operations-label { margin-bottom: 14px; }
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 6px;
+}
+.checkbox-group .checkbox-label {
+  text-transform: none;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.help-list li { margin-bottom: 8px; }
+
+input, select, textarea {
+  background: var(--bg-panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: var(--font-display);
+}
+input[type="number"] { font-family: var(--font-mono); font-weight: 600; }
+
+/* Character Sheet's derived-value fields (Max Load, DR, Move, Hero Name,
+   Archetype) - not editable here, just a quiet display of data set elsewhere. */
+input[readonly] {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-dim);
+  cursor: default;
+}
+input[readonly]:focus { box-shadow: none; border-color: var(--border); }
+
+/* Profession options suggested by the Hero's chosen Archetype. The "★ " text
+   prefix (set in app.js) is the reliable cross-browser signal; this styling is
+   a best-effort enhancement where the browser renders per-option styles. */
+option.suggested-profession {
+  background: var(--amber-dim);
+  color: var(--amber-strong);
+  font-weight: 700;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 10px var(--accent-glow);
+}
+
+input[type="number"] { width: 100%; }
+
+/* Hide native number spinners - our own spin buttons replace them everywhere,
+   since iOS Safari never renders native ones and desktop's are inconsistent. */
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.spinner-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-panel-alt);
+  overflow: hidden;
+}
+.spinner-wrap input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  text-align: center;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.spinner-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.spinner-wrap:focus-within input[type="number"] { box-shadow: none; }
+.spin-btn {
+  flex-shrink: 0;
+  width: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text-dim);
+  box-shadow: none;
+}
+.spin-btn:hover { color: var(--blue-strong); background: var(--blue-dim); box-shadow: none; }
+.spin-btn:active { transform: none; }
+
+.input-with-button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.input-with-button .spinner-wrap { width: 100%; }
+.input-with-button button:not(.spin-btn) { width: 100%; font-size: 11px; padding: 7px 8px; justify-content: center; }
+
+.readout-row {
+  display: flex;
+  gap: 24px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  margin-bottom: 16px;
+}
+
+fieldset {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 16px 16px;
+  margin: 0 0 16px;
+  background: var(--bg-panel-alt);
+}
+
+legend {
+  padding: 4px 14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--blue);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--font-display);
+}
+
+/* ---------------- Feature table (also used for Attributes & Skills) ---------------- */
+.feature-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.feature-table th {
+  text-align: left;
+  font-family: var(--font-display);
+  color: var(--blue-strong);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+.feature-table th.col-readonly {
+  text-align: right;
+}
+
+.feature-table th.col-center {
+  text-align: center;
+}
+.feature-table td.col-center {
+  text-align: center;
+}
+.feature-table td.col-center input {
+  text-align: center;
+}
+
+.feature-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+
+.feature-table .spinner-wrap {
+  width: 92px;
+}
+.feature-table .spin-btn {
+  width: 24px;
+  font-size: 14px;
+}
+
+.feature-table .feature-name { white-space: nowrap; font-weight: 600; }
+.feature-table .feature-notes { color: var(--text-dim); font-size: 12px; font-family: var(--font-display); white-space: normal; overflow-wrap: break-word; }
+.feature-table .feature-source { font-weight: 600; color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
+.feature-table .feature-desc { color: var(--text-dim); font-size: 12px; line-height: 1.5; }
+.feature-table .readonly-cell { color: var(--text); font-family: var(--font-mono); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+.feature-table .skill-group-header {
+  padding: 10px 8px 4px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--amber-strong);
+  background: rgba(255, 171, 74, 0.06);
+}
+
+/* Character Sheet's Attributes & Skills table: no line between individual
+   skills within a group, only above/below each Attribute group header
+   (tr.skill-group-header, on the row itself, so both its cells get the
+   line). */
+#sheetSkillsTable td { border-bottom: none; }
+#sheetSkillsTable tr.skill-group-header td {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Alternating row shading for readability, on screen and in print (see the
+   #tab-charsheet print block below for the print-specific override - the
+   general print reset there forces every background transparent, so shading
+   needs its own !important rule to survive). Skills gets it via the
+   explicit .row-shaded class (set on every other row within an Attribute
+   group, see renderSheetSkillsTable) instead of nth-child, since the
+   pattern has to restart after each group header rather than run
+   continuously down the whole table. */
+.row-shaded { background: rgba(255, 255, 255, 0.06); }
+#tab-charsheet #sheetWeaponsTable tbody tr:nth-child(even),
+#tab-charsheet #sheetArmorTable tbody tr:nth-child(even),
+#tab-charsheet #sheetAbilitiesTable tbody tr:nth-child(even),
+#tab-charsheet #sheetWeaponInventoryTable tbody tr:nth-child(even),
+#tab-charsheet #sheetArmorInventoryTable tbody tr:nth-child(even),
+#tab-charsheet #sheetGearInventoryTable tbody tr:nth-child(even),
+#tab-charsheet #sheetPsionojTable tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Attribute rows merged into the Skills tab (Agility, Awareness, etc.) - the
+   same amber accent as .skill-group-header, but as full colored data rows
+   (they're now real Value/Bonus/Total inputs, not a plain label) rather than
+   a single colspan cell. */
+.feature-table tr.attribute-row td {
+  background: rgba(255, 171, 74, 0.08);
+  border-bottom: 1px solid var(--border);
+}
+.feature-table tr.attribute-row .feature-name {
+  color: var(--amber-strong);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+}
+.feature-table tr.attribute-row .readonly-cell { color: var(--amber-strong); }
+.feature-table tr.attribute-row input {
+  background: rgba(255, 171, 74, 0.12);
+  border-color: rgba(255, 171, 74, 0.4);
+  color: var(--amber-strong);
+  font-weight: 700;
+}
+
+/* ---------------- Sortable Archetype Ability repository table ---------------- */
+.ability-repo-wrap {
+  height: 320px;
+  overflow-y: auto;
+  padding: 0 6px;
+}
+.ability-repo-table {
+  width: 100%;
+  margin-bottom: 0;
+  table-layout: fixed;
+}
+.ability-repo-table th:nth-child(1), .ability-repo-table td:nth-child(1) { width: 20%; }
+.ability-repo-table th:nth-child(2), .ability-repo-table td:nth-child(2) { width: 24%; }
+.ability-repo-table th:nth-child(3), .ability-repo-table td:nth-child(3) { width: 36%; }
+.ability-repo-table th:nth-child(4), .ability-repo-table td:nth-child(4) { width: 20%; text-align: right; }
+
+.ability-repo-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel-alt);
+  z-index: 1;
+  cursor: pointer;
+  user-select: none;
+}
+.ability-repo-table thead th.sortable:hover { color: var(--blue-strong); }
+
+.ability-repo-table td {
+  font-size: 12.5px;
+  overflow-wrap: break-word;
+}
+
+.repo-row { cursor: pointer; }
+.repo-row:hover td { background: var(--bg-panel); }
+.repo-row.selected td {
+  background: var(--blue-dim);
+  color: var(--accent-strong);
+}
+.repo-row.selected td:first-child { box-shadow: inset 2px 0 0 var(--blue); }
+.repo-row-owned td { color: var(--text-dim); font-style: italic; }
+.repo-row-owned.selected td { color: var(--accent-strong); }
+
+.repo-group-row { cursor: pointer; }
+.repo-group-row td {
+  background: var(--bg-panel-alt);
+  font-weight: 700;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.repo-group-row:hover td { background: var(--bg-panel); }
+
+/* ---------------- Equipment Repository / Selected tables ---------------- */
+/* Weapons/Armor/Gear each have a different number of real stat columns (up to
+   ~18 for the Selected Weapons table), so unlike the fixed-width 4-column
+   tables elsewhere, these size to content and scroll horizontally rather than
+   being squeezed to fit. Selected sits directly below Repository (stacked,
+   not side-by-side) so both are visible without switching panels. */
+/* .listbox.equipment-wide-wrap (extra specificity, not just .equipment-wide-wrap)
+   so this reliably wins over .listbox's own height:320px regardless of the two
+   rules' order in this file. */
+.listbox.equipment-wide-wrap {
+  width: 100%;
+  height: 280px;
+  overflow: auto;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+/* Character Sheet's Weapons/Armor Carried lists are short reference snapshots,
+   not the primary interactive Equipment tables - shorter and with a bottom
+   margin so the next heading doesn't crowd it. */
+.listbox.equipment-wide-wrap.sheet-carried-wrap { height: 160px; margin-bottom: 16px; }
+.equipment-repo-table, .equipment-selected-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+.equipment-repo-table thead th, .equipment-selected-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel-alt);
+  z-index: 1;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  padding: 8px 12px;
+}
+.equipment-repo-table thead th:hover, .equipment-selected-table thead th:hover { color: var(--blue-strong); }
+.equipment-repo-table td, .equipment-selected-table td {
+  font-size: 12.5px;
+  white-space: nowrap;
+  padding: 7px 12px;
+}
+.equipment-repo-table td:nth-child(2), .equipment-selected-table td:nth-child(2) {
+  white-space: normal;
+  min-width: 160px;
+}
+
+/* Every column except Group/Category (1st) and Name (2nd) is centered - except
+   prose columns (Notes: .col-left on the th, .feature-notes on its td), which
+   read better left-aligned like any paragraph of text rather than centered. */
+.equipment-repo-table th:nth-child(n+3):not(.col-left), .equipment-selected-table th:nth-child(n+3):not(.col-left),
+.equipment-repo-table td:nth-child(n+3):not(.feature-notes), .equipment-selected-table td:nth-child(n+3):not(.feature-notes) {
+  text-align: center;
+}
+
+/* Cell Cost / Reload Cost columns: prices in Moneroj, not a weight or a
+   physical round count - highlighted so they don't get misread as either. */
+.col-ammo { background: var(--amber-dim) !important; }
+th.col-ammo { color: var(--amber-strong) !important; }
+
+/* Wealth/Load readout above the Equipment sub-tabs; red when over budget/capacity. */
+.readout-warn { color: var(--danger) !important; font-weight: 700; }
+
+/* Selected Archetype Ability whose Prerequisite isn't also among the Hero's
+   selected Abilities - purchases aren't blocked, this is just a flag. */
+.prereq-bypassed { color: var(--danger) !important; font-weight: 700; font-style: normal; }
+
+/* Selected Archetype Ability that's a 2nd+ copy of an Ability already owned
+   under a different Archetype (a "cross-training" pick), discounted by what
+   was already paid for the first copy. */
+.prereq-xtrain { color: var(--amber-strong) !important; font-weight: 700; font-style: normal; }
+
+/* ---------------- Ability / Generic Ability pickers ---------------- */
+.picker-columns {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.picker-col {
+  flex: 1;
+  min-width: 260px;
+}
+
+/* Character Sheet tab: Attributes/Skills in a narrow left column, everything
+   else (identity fields, Options/Background, carried gear) stacked in a
+   wider right column. `min-width: 0` on both is load-bearing - without it a
+   flex child defaults to the width its content prefers, so a long unbroken
+   paragraph (e.g. backstoryText with no wrap points) pushes the column wider
+   than its share and spills over the sibling column instead of wrapping. */
+/* Hero Name/Archetype/Profession/Player/Campaign - one full-width line above
+   the two-column layout, in that order. Enough room here (unlike the vitals
+   row below) for longer text, so the columns are wider. */
+.charsheet-identity-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.charsheet-columns {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.charsheet-col { min-width: 0; }
+.charsheet-skills { flex: 0 0 260px; min-width: 0; }
+.charsheet-details { flex: 1 1 auto; }
+@media (max-width: 900px) {
+  .charsheet-columns { flex-wrap: wrap; }
+  .charsheet-skills { flex-basis: 100%; }
+}
+
+/* On-screen divider marking where page 2 (Background) begins; hidden in
+   print, where an actual page-break-before takes over instead - see the
+   #tab-charsheet.charsheet-page2 print rule below. */
+.charsheet-page-break {
+  margin: 32px 0 20px;
+  border-top: 2px dashed var(--border);
+  position: relative;
+}
+.charsheet-page-break::after {
+  content: "Page 2";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-panel);
+  padding: 0 10px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+.charsheet-page-break-3::after { content: "Page 3"; }
+.charsheet-page-break-4::after { content: "Page 4"; }
+.charsheet-background-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 760px;
+}
+
+/* Hero Name at the very top of page 2, label and value side by side rather
+   than the usual label-above-value field layout. */
+.charsheet-page2-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.charsheet-page2-header input { width: 260px; }
+
+/* Page 2 is Notes (top half) and Background (bottom half), each targeting
+   roughly half the printed page. Notes is a bordered blank box even when
+   empty - meant for a player to write in on a printout and transcribe into
+   the Notes field (Info tab) later - so it's hard-capped to its half and
+   won't grow with content. Background holds real narrative prose that
+   shouldn't ever be silently clipped, so its half is a soft target only:
+   longer Backstory text is left free to grow past it rather than being cut
+   off (see the exact height comment in the print media block below). */
+.charsheet-page2-split {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* A real (not min-) height - percentage flex-basis on a column-flex parent
+     only computes correctly against a definite height, otherwise "50%" just
+     falls back to each box's own content size instead of an even split. */
+  height: 700px;
+}
+.charsheet-notes-box, .charsheet-background-box {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.charsheet-notes-writable {
+  flex: 1;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  overflow: hidden;
+}
+.charsheet-background-box .charsheet-background-text { flex: 1 0 auto; max-width: none; }
+
+.listbox {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  overflow-y: auto;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.listbox:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+.listbox-item {
+  position: relative;
+  margin: 4px 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.listbox-item:hover { background: var(--bg-panel); }
+.listbox-item.selected {
+  background: var(--blue-dim);
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.listbox-empty {
+  padding: 10px;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.picker-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.picker-controls label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.picker-controls label .spinner-wrap { width: 100px; }
+
+#langWellTraveledWrap:not(:empty) { margin-top: 12px; }
+
+.lang-purchased-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.lang-purchased-row input { flex: 1; }
+.lang-purchased-row select { width: 140px; }
+.lang-purchased-row .lang-cost { width: 50px; color: var(--text-dim); font-size: 13px; }
+.lang-purchased-row .lang-remove {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  line-height: 1;
+}
+#btnAddLanguage { margin-top: 10px; }
+
+.info-box {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  min-height: 60px;
+}
+
+.sheet-print-row { justify-content: flex-end; margin-bottom: 20px; }
+
+/* Psionoj tab: five Level sections, each a plain checkbox list (no
+   repository/selected picker - picking one is free, just gated by whether
+   the Level is unlocked). */
+.psionoj-level { margin-bottom: 22px; }
+.psionoj-level-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.psionoj-level-header h3 { margin-bottom: 0; }
+.psionoj-level-toggle { cursor: pointer; user-select: none; }
+.psionoj-select-all {
+  padding: 5px 12px;
+  font-size: 11px;
+}
+.psionoj-lock-note {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-dim);
+}
+.psionoj-level-locked { opacity: 0.55; }
+.psionoj-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* [hidden] alone loses to the display:flex rule above - same specificity,
+   but author styles always beat the UA stylesheet's [hidden]{display:none},
+   regardless of specificity. This higher-specificity override is what
+   actually makes the collapse toggle hide the list. */
+.psionoj-list[hidden] {
+  display: none;
+}
+.psionoj-item {
+  align-items: flex-start;
+  padding: 10px 12px;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.psionoj-item input { margin-top: 3px; }
+.psionoj-stats {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------------------
+   Hero Creation Wizard modal
+   --------------------------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 14, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal-overlay[hidden] { display: none; }
+
+.modal-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, var(--bg-panel), #0a121f);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  padding: 26px 28px;
+}
+.modal-panel h2 {
+  margin: 0 0 6px;
+}
+.modal-subtitle {
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+
+.wizard-level-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.radio-option {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+  cursor: pointer;
+}
+.radio-option input[type="radio"] { margin-top: 3px; accent-color: var(--blue); }
+.radio-option span { line-height: 1.45; }
+.radio-option strong { color: var(--accent-strong); }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ---------------------------------------------------------------------------
+   Print - only the Character Sheet tab is meant to be printed. Everything
+   else in the app (toolbar, hero list, tab nav, dev-point sidebar, and every
+   other tab-panel) is hidden; the dark theme is swapped for plain black-on-
+   white; the two-column grids stack into one; and the horizontally-scrolling/
+   height-clipped Equipment-style tables expand to show every row in full
+   instead of scrolling, wrapping text as needed to fit the page.
+   --------------------------------------------------------------------------- */
+@media print {
+  @page { size: landscape; margin: 0.4in; }
+
+  /* Most browsers suppress background colors/images when printing (or
+     exporting to PDF) unless the user manually checks "Background graphics"
+     in the print dialog - this forces backgrounds (the row shading, the
+     amber pill headers, the #eee group/header tints) to always print
+     regardless of that setting. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  header.toolbar, aside.sidebar, nav.tabs, aside.summary-panel, .no-print, .modal-overlay {
+    display: none !important;
+  }
+  .tab-panel { display: none !important; }
+  #tab-charsheet { display: block !important; }
+
+  body, #app, .main-layout, .editor, #editorSection, #editorBody {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #tab-charsheet, #tab-charsheet * {
+    color: #000 !important;
+    background: transparent !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  #tab-charsheet th, #tab-charsheet .skill-group-header, #tab-charsheet .repo-group-row td {
+    background: #eee !important;
+  }
+  /* Same alternating-row shading as the screen version (see .row-shaded and
+     the nth-child rules above), overridden to a real light grey since the
+     blanket background:transparent above would otherwise erase it. */
+  #tab-charsheet .row-shaded,
+  #tab-charsheet #sheetWeaponsTable tbody tr:nth-child(even),
+  #tab-charsheet #sheetArmorTable tbody tr:nth-child(even),
+  #tab-charsheet #sheetAbilitiesTable tbody tr:nth-child(even),
+  #tab-charsheet #sheetWeaponInventoryTable tbody tr:nth-child(even),
+  #tab-charsheet #sheetArmorInventoryTable tbody tr:nth-child(even),
+  #tab-charsheet #sheetGearInventoryTable tbody tr:nth-child(even),
+  #tab-charsheet #sheetPsionojTable tbody tr:nth-child(even) {
+    background: #eee !important;
+  }
+  #tab-charsheet input[readonly] { border-style: solid; }
+  #tab-charsheet .spin-btn { display: none !important; }
+
+  /* Squeeze the long Attributes & Skills list so a full skill list has a
+     real chance of fitting on page 1 without breaking mid-table (which also
+     repeats the <thead> on the continuation page - avoided if it just fits). */
+  #sheetSkillsTable { font-size: 9px; }
+  #sheetSkillsTable th { padding: 3px 6px; }
+  #sheetSkillsTable td { padding: 1px 6px; }
+  #sheetSkillsTable .skill-group-header { padding: 3px 6px 1px; }
+
+  /* The Psionoj page, Equipment page, and Background are each their own
+     printed page - a real page-break, not just the on-screen dashed divider
+     (which would print as a stray line). */
+  #tab-charsheet .charsheet-page-break { display: none !important; }
+  #tab-charsheet .charsheet-page-psionoj,
+  #tab-charsheet .charsheet-page-equipment,
+  #tab-charsheet .charsheet-page2 { break-before: page; page-break-before: always; }
+
+  /* Landscape @page above, 0.4in margins: the smaller of Letter (8.5in) and
+     A4 (8.27in) landscape heights, minus margins, is ~7.4in - the usable
+     height for the Notes/Background 50/50 split on the actual printed page. */
+  #tab-charsheet .charsheet-page2-split { height: 7.4in; }
+
+  /* Let carried-equipment tables show every row/column in full instead of
+     scrolling - print has no scrollbar. */
+  #tab-charsheet .equipment-wide-wrap {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  /* table-layout: auto sizes columns to content (nothing wraps unless it
+     has to) but per the CSS2.1 auto-layout algorithm, an auto table's used
+     width is always AT LEAST its content's minimum required width - no
+     width or max-width can shrink it below that, so in Chromium's print
+     engine (nothing clips the overflow) it just grows past the page edge.
+     `fixed` is the only layout mode that actually respects a width, so it's
+     the one guarantee-safe option - but its own default (equal width per
+     column, absent other hints) is what forced short cells to wrap
+     unnecessarily before. The real fix: keep fixed for the hard guarantee,
+     but hand each column a percentage width computed from its own actual
+     content (see autoSizeTableColumns in app.js, run on beforeprint) -
+     genuine auto-sizing, just computed in JS instead of left to a layout
+     mode that can't deliver it here. */
+  #tab-charsheet .equipment-repo-table,
+  #tab-charsheet .equipment-selected-table,
+  #tab-charsheet .feature-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+  /* Without this, a row too tall to fit in the space left on a page (e.g. a
+     long wrapped Notes paragraph) gets split mid-row at the page boundary:
+     the short cells (Name/Level/Cost) print on the first page and only the
+     Notes cell's overflow continues onto the next, as a near-blank row with
+     no name - looks exactly like a data bug even though nothing's missing. */
+  #tab-charsheet .equipment-repo-table tr,
+  #tab-charsheet .equipment-selected-table tr,
+  #tab-charsheet .feature-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #tab-charsheet .equipment-repo-table th,
+  #tab-charsheet .equipment-repo-table td,
+  #tab-charsheet .equipment-selected-table th,
+  #tab-charsheet .equipment-selected-table td,
+  #tab-charsheet .feature-table th,
+  #tab-charsheet .feature-table td {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    position: static !important;
+  }
+
+  /* Weapons/Armor & Shields Carried (page 1's compact combat tables): the
+     Attributes & Skills column next to them only leaves so much width for a
+     ~12-column table, so squeeze font/padding for print same as the skills
+     list, rather than relying on wrapping alone.
+     font-size has to target th/td directly, not the table - .equipment-
+     selected-table td already sets font-size (12.5px) directly on the
+     cells, and a directly-specified value on an element always beats
+     whatever it would otherwise inherit from an ancestor, no matter that
+     ancestor rule's specificity. */
+  #sheetWeaponsTable th, #sheetArmorTable th,
+  #sheetWeaponsTable td, #sheetArmorTable td { font-size: 9px; }
+  #sheetWeaponsTable th, #sheetArmorTable th { padding: 3px 4px; }
+  #sheetWeaponsTable td, #sheetArmorTable td { padding: 2px 4px; }
+
+  /* Equipment page (page 2): full-detail inventory tables, which have the
+     whole page width to themselves but far more columns - the Weapons one
+     (18 columns) needs the smallest font of any table on the sheet. */
+  #sheetWeaponInventoryTable th, #sheetWeaponInventoryTable td { font-size: 7px; }
+  #sheetArmorInventoryTable th, #sheetArmorInventoryTable td,
+  #sheetGearInventoryTable th, #sheetGearInventoryTable td { font-size: 9px; }
+  #sheetWeaponInventoryTable th, #sheetArmorInventoryTable th, #sheetGearInventoryTable th { padding: 3px 3px; }
+  #sheetWeaponInventoryTable td, #sheetArmorInventoryTable td, #sheetGearInventoryTable td { padding: 2px 3px; }
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 20px;
+}
+
+.summary-table th {
+  text-align: right;
+  font-family: var(--font-display);
+  color: var(--blue-strong);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px;
+  border-bottom: 2px solid var(--border);
+}
+.summary-table th:first-child { text-align: left; }
+
+.summary-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.summary-table td:nth-child(2) {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 60px;
+}
+
+.summary-table td.value-negative { color: var(--danger); text-shadow: 0 0 8px rgba(255, 107, 107, 0.5); }
+.summary-table td.value-positive { color: var(--accent-strong); }
+
+.statistics-block {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.statistics-block .stats-title {
+  font-family: var(--font-display);
+  color: var(--accent-strong);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.statistics-block .stats-line {
+  margin-bottom: 7px;
+}
+
+.statistics-block .stats-description {
+  margin-top: 10px;
+  color: var(--text);
+  font-family: var(--font-display);
+  white-space: pre-wrap;
+}
+
+.summary-panel h2.gascar-heading {
+  margin-top: 24px;
+}
+
+/* ---------------- Misc ---------------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+::selection { background: var(--accent-dim); color: var(--accent-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-btn.active,
+  .vehicle-list li .dirty-dot,
+  .holo-ring,
+  .holo-core,
+  .logo-ring {
+    animation: none;
+  }
+}

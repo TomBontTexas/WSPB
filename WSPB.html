@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSPB - Warp Space Psionoj Builder</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#10024;</text></svg>">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <span class="logo-wrap">
+        <span class="logo-ring" aria-hidden="true"></span>
+        <svg class="logo-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 2 L14.5 9 L21.5 9 L15.8 13.3 L18 20 L12 15.9 L6 20 L8.2 13.3 L2.5 9 L9.5 9 Z"/>
+        </svg>
+      </span>
+      Warp Space Psionoj Builder
+      <span id="appVersion" class="app-version"></span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btnNew" title="New Psiono">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+        New
+      </button>
+      <button id="btnOpen" title="Open .json Psiono files">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 L9 7 L11 9 L21 9 L21 19 L3 19 Z"/></svg>
+        Open
+      </button>
+      <input type="file" id="fileOpenInput" multiple hidden accept=".json">
+      <button id="btnOpenFolder" title="Import every .json Psiono file in a folder (and its subfolders) at once">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 L8 8 L10 10 L21 10 L19 19 L5 19 Z"/><path d="M3 8 L3 5 L9 5 L11 7"/></svg>
+        Open Folder
+      </button>
+      <input type="file" id="folderOpenInput" webkitdirectory directory multiple hidden>
+      <button id="btnClone" title="Clone selected Psiono">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="13"/><rect x="8" y="8" width="13" height="13"/></svg>
+        Clone
+      </button>
+      <button id="btnSaveAs" title="Download selected Psiono as .json">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="14"/><polyline points="6,9 12,15 18,9"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+        Save As
+      </button>
+      <button id="btnSaveAll" title="Download all Psionoj as .json files">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="13" height="13"/><rect x="8" y="3" width="13" height="13"/></svg>
+        Save All
+      </button>
+      <button id="btnClose" title="Close selected Psiono (keeps it in autosave until removed)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L5 4 L5 20 L9 20"/><line x1="21" y1="12" x2="9" y2="12"/><polyline points="15,7 21,12 15,17"/></svg>
+        Close
+      </button>
+      <span class="toolbar-spacer"></span>
+      <span id="autosaveStatus" class="autosave-status">All changes saved locally</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="builder">Builder</button>
+    <button class="tab-btn" data-tab="help">Help</button>
+  </nav>
+
+  <div class="main-layout" id="builderView">
+
+    <aside class="sidebar">
+      <h2>Psionoj</h2>
+      <ul id="psionoList" class="vehicle-list"></ul>
+    </aside>
+
+    <section class="editor" id="editorSection">
+      <div id="emptyState" class="empty-state">
+        <div class="hologram" aria-hidden="true">
+          <div class="holo-ring holo-ring-1"></div>
+          <div class="holo-ring holo-ring-2"></div>
+          <div class="holo-ring holo-ring-3"></div>
+          <div class="holo-core"></div>
+        </div>
+        <p>No Psiono selected.</p>
+        <p class="empty-state-hint">Use <strong>New</strong> in the toolbar above to create one.</p>
+      </div>
+
+      <div id="editorBody" class="editor-body" hidden>
+        <div class="field-grid name-field">
+          <label>Name
+            <input type="text" id="fName" placeholder="Name this Psiono">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Classification</legend>
+          <div class="field-grid">
+            <label>Domain
+              <select id="fDomain"></select>
+            </label>
+            <label>Psiono Tier (1-5)
+              <select id="fPsionoTier"></select>
+            </label>
+          </div>
+          <div class="info-box" id="domainDesc"></div>
+          <label class="operations-label">Operations (any number)
+            <div id="fOperations" class="checkbox-group"></div>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Construction Statistics</legend>
+          <div class="field-grid">
+            <label>Potency Level
+              <input type="number" id="fPotencyLevel" min="0" max="10" step="1" value="0">
+            </label>
+            <label>Potency Protection Type
+              <select id="fPotencyProtectionType">
+                <option value="">None</option>
+                <option value="dr">DR</option>
+                <option value="sr">SR</option>
+              </select>
+            </label>
+            <label>Potency Note
+              <input type="text" id="fPotencyNote" placeholder="What each level provides for this build...">
+            </label>
+            <label>Base Range Level
+              <input type="number" id="fBaseRangeLevel" min="0" max="10" step="1" value="0">
+            </label>
+            <label>Duration Level
+              <input type="number" id="fDurationLevel" min="0" max="10" step="1" value="0">
+            </label>
+            <label>Targets Level
+              <input type="number" id="fTargetsLevel" min="0" max="10" step="1" value="0">
+            </label>
+            <label>Area Shape
+              <select id="fAreaShape">
+                <option value="">None</option>
+              </select>
+            </label>
+            <label>Area Level
+              <input type="number" id="fAreaLevel" min="0" max="10" step="1" value="0">
+            </label>
+            <label>Health Damage Level
+              <input type="number" id="fHealthDamageLevel" min="0" max="10" step="1" value="0">
+            </label>
+            <label>Resolve Damage Level
+              <input type="number" id="fResolveDamageLevel" min="0" max="10" step="1" value="0">
+            </label>
+          </div>
+          <div class="info-box" id="statisticsComputed"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Limitations</legend>
+          <div class="field-grid">
+            <label>Maintenance (Actions/turn, 0-3)
+              <input type="number" id="fMaintenanceLevel" min="0" max="3" step="1" value="0">
+            </label>
+          </div>
+          <div class="info-box" id="maintenanceComputed"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Casting Time</legend>
+          <div class="field-grid">
+            <label>Override Note (optional - "Special" cases only)
+              <input type="text" id="fCastingTimeNote" placeholder="Leave blank to use the computed default...">
+            </label>
+          </div>
+          <div class="info-box" id="castingTimeComputed"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Description</legend>
+          <textarea id="fDescription" rows="4" placeholder="Effect text..."></textarea>
+        </fieldset>
+      </div>
+    </section>
+
+    <aside class="summary-panel" id="summaryPanel" hidden>
+      <h2>Psiono Stats</h2>
+
+      <table class="summary-table">
+        <thead>
+          <tr><th></th><th>Value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PCP Budget</td><td id="sPcpBudget">10</td></tr>
+          <tr><td>PCP Spent (net)</td><td id="sPcpSpent">0</td></tr>
+          <tr><td>Resolve Cost</td><td id="sResolveCost">1</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="statsHeading">Summary</h2>
+      <div id="statisticsBlock" class="statistics-block"></div>
+
+      <button id="btnAddToRepository" class="repository-btn" title="Save this Psiono into the shared Psionoj repository folder">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 H20 V20 H4 Z"/><path d="M4 4 L12 12 L20 4"/></svg>
+        Add to Hero Repository
+      </button>
+      <div id="repositoryStatus" class="autosave-status"></div>
+    </aside>
+
+  </div>
+
+  <section class="editor help-view" id="helpView" hidden>
+    <div class="info-box">
+      Homebrew Psiono builder: pick a Domain (classification) and any Operations (descriptive tags, no cost), choose a Psiono Tier to set its PCP budget (Tier &times; 10), then spend PCP on Construction Statistics - each triangulated independently and summed, net of any Maintenance refund. GM sign-off required before use in play.
+    </div>
+    <p>Version: <strong id="helpVersion"></strong></p>
+    <h2>Instructions</h2>
+    <ul class="help-list">
+      <li><strong>Domain</strong> - exactly one, classifying the Psiono by primary effect. Doesn't change cost.</li>
+      <li><strong>Operations</strong> - any number of descriptive tags for what the Psiono does. No PCP cost (provisional).</li>
+      <li><strong>Psiono Tier (1-5)</strong> - sets the PCP budget (Tier &times; 10). Net PCP spent cannot exceed it.</li>
+      <li><strong>Potency</strong> - magnitude of a single-target effect; meaning is defined per-build (e.g. 1 DR/SR per level for a shield; weight lifted; Health/Resolve restored).</li>
+      <li><strong>Base Range</strong> - Band 1 is the purchased range; Bands 2-4 let the Psionisto cast farther at increasing Disadvantage, not a separate purchase.</li>
+      <li><strong>Duration</strong> - how long the effect lasts once cast.</li>
+      <li><strong>Targets</strong> - how many individuals/objects one casting affects (separate from Area).</li>
+      <li><strong>Area</strong> - Sphere/Hemisphere/Cone/Cylinder; same PCP cost per Level regardless of shape.</li>
+      <li><strong>Health/Resolve Damage</strong> - Level only for now; the actual damage dealt per Level is still an open design question in the source doc.</li>
+      <li><strong>Bypassing DR/SR</strong> - a damaging cast may attempt to ignore the target's DR/SR entirely by taking one extra level of Disadvantage; a failed check instead deals half the intended damage as backlash. Not a purchased statistic.</li>
+      <li><strong>Maintenance (Limitation)</strong> - spend 0-3 Combat Actions per turn to sustain the effect, refunding that many PCP; only applies once Duration extends beyond the first turn.</li>
+      <li><strong>Casting Time</strong> - 1 combat turn normally, 2 if Area was purchased; not a purchased statistic. Override only for GM-assigned special cases.</li>
+      <li><strong>Learned vs. Ad Hoc</strong> - a Hero-side distinction (not tracked here): a Learned Psiono was studied and resolved a Liberal Arts Task Check vs. TN (Tier &times; 5); an Ad Hoc one is built on the fly and casts at one extra level of Disadvantage.</li>
+    </ul>
+  </section>
+
+</div>
+
+<script src="version.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="model.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
