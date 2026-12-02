@@ -291,13 +291,86 @@ function bindTabs() {
 // ---------------------------------------------------------------------------
 // Builder form
 // ---------------------------------------------------------------------------
+function levelOptions(n, labelFn) {
+  let html = "";
+  for (let i = 0; i <= n; i++) html += `<option value="${i}">${esc(labelFn(i))}</option>`;
+  return html;
+}
+
+function abilityEntryRowHTML(entry, index) {
+  const flatLevel = entryFixedLevel(entry);
+  const typeOptions = ABILITY_TYPE_OPTIONS.map((o) =>
+    `<option value="${o.value}">${esc(abilityTypeOptionText(o.value))}</option>`
+  ).join("");
+  const levelOptionsHtml = levelOptions(10, (n) => abilityShortLabel(n, entry.type, entry.restoreKind));
+  // Restore is the one Ability Type with a second choice (Restore
+  // Magnitude - entry.restoreKind) that itself determines the Level
+  // lock/detail need, so it gets its own dropdown, shown only for it.
+  const restoreKindField = entry.type === "restore"
+    ? `<select class="abilityEntryRestoreKind">${RESTORE_KIND_OPTIONS.map((o) => `<option value="${o.value}">${esc(o.label)}</option>`).join("")}</select>`
+    : "";
+  const detailField = entryNeedsDetail(entry)
+    ? `<input type="text" class="abilityEntryDetail" placeholder="${esc(entryDetailPlaceholder(entry))}">`
+    : "";
+  return (
+    `<div class="ability-entry-row" data-index="${index}">` +
+      `<div class="ability-entry-main">` +
+        `<select class="abilityEntryType">${typeOptions}</select>` +
+        restoreKindField +
+        `<select class="abilityEntryLevel" ${flatLevel ? "disabled" : ""}>${levelOptionsHtml}</select>` +
+        `<button type="button" class="btn-remove-entry" title="Remove this Ability">&times;</button>` +
+      `</div>` +
+      detailField +
+    `</div>`
+  );
+}
+
+function renderAbilityEntries(item) {
+  const entries = Array.isArray(item.abilityEntries) ? item.abilityEntries : [];
+  const container = el("abilityEntriesList");
+  container.innerHTML = entries.map((entry, i) => abilityEntryRowHTML(entry, i)).join("");
+  entries.forEach((entry, i) => {
+    const row = container.children[i];
+    row.querySelector(".abilityEntryType").value = entry.type;
+    row.querySelector(".abilityEntryLevel").value = entry.level;
+    const restoreKindSelect = row.querySelector(".abilityEntryRestoreKind");
+    if (restoreKindSelect) restoreKindSelect.value = entry.restoreKind || "health";
+    const detailInput = row.querySelector(".abilityEntryDetail");
+    if (detailInput) detailInput.value = entry.detail || "";
+  });
+}
+
+function populateBaseRangeOptionsHTML() {
+  let html = "";
+  for (let i = 0; i <= 10; i++) {
+    html += `<option value="${i}">Level ${i}: ${esc(baseRangeShortLabel(i))}</option>`;
+    if (i === 1) html += `<option value="touch">Level 1: Touch</option>`;
+  }
+  return html;
+}
+
+function populateAreaLevelOptions(shapeKey) {
+  if (!shapeKey) {
+    el("fAreaLevel").innerHTML = levelOptions(10, (n) => `Level ${n}`);
+    return;
+  }
+  el("fAreaLevel").innerHTML = levelOptions(10, (n) => `Level ${n}: ${areaSizeFor(shapeKey, n)} yd ${getAreaShapeDef(shapeKey).unit}`);
+}
+
 function populateSelects() {
-  el("fDomain").innerHTML = PSIONO_DOMAINS.map((d) => `<option value="${d.key}">${d.name}</option>`).join("");
+  el("fDomain").innerHTML = PSIONO_DOMAINS.map((d) => `<option value="${d.key}">${d.name} — ${esc(d.desc)}</option>`).join("");
   el("fPsionoTier").innerHTML = [1, 2, 3, 4, 5].map((t) => `<option value="${t}">${t} (${pcpBudgetForTier(t)} PCP)</option>`).join("");
   el("fAreaShape").innerHTML = `<option value="">None</option>` + PSIONO_AREA_SHAPES.map((s) => `<option value="${s.key}">${s.label}</option>`).join("");
-  el("fOperations").innerHTML = PSIONO_OPERATIONS.map((o) =>
-    `<label class="checkbox-label"><input type="checkbox" class="fOperation" value="${o.key}" title="${esc(o.desc)}"> ${o.name}</label>`
+
+  el("fBaseRangeLevel").innerHTML = populateBaseRangeOptionsHTML();
+  el("fDurationLevel").innerHTML =
+    `<option value="concentration">Concentration - 0 PCP, maintained by the Psionisto (see Help)</option>` +
+    levelOptions(10, (n) => `Level ${n}: ${PSIONO_DURATION_LABELS[n]}`);
+  el("fTargetsLevel").innerHTML = levelOptions(10, (n) => `Level ${n}: ${targetsShortLabel(n)}`);
+  el("fCastingTimeLevel").innerHTML = CASTING_TIME_OPTIONS.map((o) =>
+    `<option value="${o.value}">${esc(o.label)}${o.refund > 0 ? ` (refunds ${o.refund} PCP)` : ""}</option>`
   ).join("");
+  populateAreaLevelOptions("");
 }
 
 function withItem(fn) {
@@ -319,26 +392,100 @@ function bindForm() {
 
   el("fDomain").addEventListener("change", (e) => withItem((it) => { it.domain = e.target.value; }));
   el("fPsionoTier").addEventListener("change", (e) => withItem((it) => { it.psionoTier = Number(e.target.value); }));
-  el("fOperations").addEventListener("change", (e) => withItem((it) => {
-    it.operations = Array.from(el("fOperations").querySelectorAll(".fOperation:checked")).map((cb) => cb.value);
-  }));
 
-  el("fPotencyLevel").addEventListener("input", (e) => withItem((it) => { it.potencyLevel = Number(e.target.value) || 0; }));
-  el("fPotencyProtectionType").addEventListener("change", (e) => withItem((it) => { it.potencyProtectionType = e.target.value; }));
-  el("fPotencyNote").addEventListener("input", (e) => withItem((it) => { it.potencyNote = e.target.value; }));
-  el("fBaseRangeLevel").addEventListener("input", (e) => withItem((it) => { it.baseRangeLevel = Number(e.target.value) || 0; }));
-  el("fDurationLevel").addEventListener("input", (e) => withItem((it) => { it.durationLevel = Number(e.target.value) || 0; }));
-  el("fTargetsLevel").addEventListener("input", (e) => withItem((it) => { it.targetsLevel = Number(e.target.value) || 0; }));
+  el("btnAddAbility").addEventListener("click", () => withItem((it) => {
+    it.abilityEntries.push({ type: "dr", level: 1 });
+    renderAbilityEntries(it);
+  }));
+  el("abilityEntriesList").addEventListener("change", (e) => {
+    const row = e.target.closest(".ability-entry-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    withItem((it) => {
+      const entry = it.abilityEntries[index];
+      if (!entry) return;
+      if (e.target.classList.contains("abilityEntryType")) {
+        entry.type = e.target.value;
+        if (entry.type === "restore") {
+          // Default to Health on first switching to Restore - the UI
+          // then shows the Restore Magnitude dropdown for the user to
+          // change if they meant Resolve/Affliction/Sense/Limb/Life.
+          if (!entry.restoreKind) entry.restoreKind = "health";
+        } else {
+          delete entry.restoreKind;
+        }
+        // Advantage/Disadvantage/One Shot Advantage/One Shot
+        // Disadvantage are flat benefits the doc only defines at one
+        // specific Level each - no per-level scaling like DR/SR - so lock
+        // this entry's Level to that one value. Restore's lock (if any)
+        // depends on its restoreKind instead - entryFixedLevel() handles
+        // both.
+        const flatLevel = entryFixedLevel(entry);
+        if (flatLevel) entry.level = flatLevel;
+        if (!entryNeedsDetail(entry)) delete entry.detail;
+        renderAbilityEntries(it);
+      } else if (e.target.classList.contains("abilityEntryRestoreKind")) {
+        entry.restoreKind = e.target.value;
+        const flatLevel = entryFixedLevel(entry);
+        if (flatLevel) entry.level = flatLevel;
+        if (!entryNeedsDetail(entry)) delete entry.detail;
+        renderAbilityEntries(it);
+      } else if (e.target.classList.contains("abilityEntryLevel")) {
+        entry.level = Number(e.target.value) || 0;
+      }
+    });
+  });
+  el("abilityEntriesList").addEventListener("input", (e) => {
+    if (!e.target.classList.contains("abilityEntryDetail")) return;
+    const row = e.target.closest(".ability-entry-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    withItem((it) => {
+      const entry = it.abilityEntries[index];
+      if (entry) entry.detail = e.target.value;
+    });
+  });
+  el("abilityEntriesList").addEventListener("click", (e) => {
+    if (!e.target.classList.contains("btn-remove-entry")) return;
+    const row = e.target.closest(".ability-entry-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    withItem((it) => {
+      it.abilityEntries.splice(index, 1);
+      renderAbilityEntries(it);
+    });
+  });
+  el("fAbilityNote").addEventListener("input", (e) => withItem((it) => { it.abilityNote = e.target.value; }));
+  el("fBaseRangeLevel").addEventListener("change", (e) => withItem((it) => {
+    const v = e.target.value;
+    it.baseRangeTouch = v === "touch";
+    it.baseRangeLevel = it.baseRangeTouch ? 1 : (Number(v) || 0);
+  }));
+  el("fDurationLevel").addEventListener("change", (e) => withItem((it) => {
+    const v = e.target.value;
+    it.durationConcentration = v === "concentration";
+    if (!it.durationConcentration) it.durationLevel = Number(v) || 0;
+  }));
+  el("fTargetsLevel").addEventListener("change", (e) => withItem((it) => { it.targetsLevel = Number(e.target.value) || 0; }));
   el("fAreaShape").addEventListener("change", (e) => withItem((it) => {
     it.areaShape = e.target.value;
-    if (!it.areaShape) { it.areaLevel = 0; el("fAreaLevel").value = "0"; }
+    if (!it.areaShape) it.areaLevel = 0;
+    populateAreaLevelOptions(it.areaShape);
+    el("fAreaLevel").value = it.areaLevel;
+    it.castingTimeLevel = Math.max(it.castingTimeLevel, minCastingTimeLevel(it.areaShape, it.areaLevel));
   }));
-  el("fAreaLevel").addEventListener("input", (e) => withItem((it) => { it.areaLevel = Number(e.target.value) || 0; }));
-  el("fHealthDamageLevel").addEventListener("input", (e) => withItem((it) => { it.healthDamageLevel = Number(e.target.value) || 0; }));
-  el("fResolveDamageLevel").addEventListener("input", (e) => withItem((it) => { it.resolveDamageLevel = Number(e.target.value) || 0; }));
+  el("fAreaLevel").addEventListener("change", (e) => withItem((it) => {
+    it.areaLevel = Number(e.target.value) || 0;
+    it.castingTimeLevel = Math.max(it.castingTimeLevel, minCastingTimeLevel(it.areaShape, it.areaLevel));
+  }));
 
-  el("fMaintenanceLevel").addEventListener("input", (e) => withItem((it) => { it.maintenanceLevel = Number(e.target.value) || 0; }));
-  el("fCastingTimeNote").addEventListener("input", (e) => withItem((it) => { it.castingTimeNote = e.target.value; }));
+  el("fLineOfSightOnly").addEventListener("change", (e) => withItem((it) => { it.lineOfSightOnly = e.target.checked; }));
+  el("fOpposed").addEventListener("change", (e) => withItem((it) => { it.opposed = e.target.checked; }));
+  el("fEyeLock").addEventListener("change", (e) => withItem((it) => { it.eyeLock = e.target.checked; }));
+  el("fBacklash").addEventListener("change", (e) => withItem((it) => { it.backlash = e.target.checked; }));
+  el("fCastingTimeLevel").addEventListener("change", (e) => withItem((it) => {
+    it.castingTimeLevel = Math.max(Number(e.target.value) || 0, minCastingTimeLevel(it.areaShape, it.areaLevel));
+  }));
 
   el("fDescription").addEventListener("input", (e) => withItem((it) => { it.description = e.target.value; }));
 
@@ -349,22 +496,22 @@ function fillFormFromItem(item) {
   el("fName").value = item.name;
   el("fDomain").value = item.domain;
   el("fPsionoTier").value = item.psionoTier;
-  el("fOperations").querySelectorAll(".fOperation").forEach((cb) => { cb.checked = item.operations.includes(cb.value); });
 
-  el("fPotencyLevel").value = item.potencyLevel;
-  el("fPotencyProtectionType").value = item.potencyProtectionType;
-  el("fPotencyNote").value = item.potencyNote;
-  el("fBaseRangeLevel").value = item.baseRangeLevel;
-  el("fDurationLevel").value = item.durationLevel;
+  renderAbilityEntries(item);
+  el("fAbilityNote").value = item.abilityNote;
+  el("fBaseRangeLevel").value = item.baseRangeTouch ? "touch" : String(item.baseRangeLevel);
+  el("fDurationLevel").value = item.durationConcentration ? "concentration" : String(item.durationLevel);
   el("fTargetsLevel").value = item.targetsLevel;
   el("fAreaShape").value = item.areaShape;
+  populateAreaLevelOptions(item.areaShape);
   el("fAreaLevel").value = item.areaLevel;
   el("fAreaLevel").disabled = !item.areaShape;
-  el("fHealthDamageLevel").value = item.healthDamageLevel;
-  el("fResolveDamageLevel").value = item.resolveDamageLevel;
 
-  el("fMaintenanceLevel").value = item.maintenanceLevel;
-  el("fCastingTimeNote").value = item.castingTimeNote;
+  el("fLineOfSightOnly").checked = item.lineOfSightOnly;
+  el("fOpposed").checked = item.opposed;
+  el("fEyeLock").checked = item.eyeLock;
+  el("fBacklash").checked = item.backlash;
+  el("fCastingTimeLevel").value = item.castingTimeLevel;
 
   el("fDescription").value = item.description;
   el("repositoryStatus").textContent = "";
@@ -382,19 +529,21 @@ function buildStatisticsHTML(item, stats) {
     `Domain: ${item.domainDef ? item.domainDef.name : "(none)"}`,
     `Tier: ${item.psionoTier}`,
   ];
-  if (item.operations.length > 0) lines.push(`Operations: ${item.displayOperations}`);
-  if (item.potencyLevel > 0) lines.push(`Potency: ${item.displayPotency}`);
+  if (item.abilityEntries.length > 0) lines.push(`Ability: ${item.displayAbility}`);
   if (item.baseRangeLevel > 0) lines.push(`Base Range: Level ${item.baseRangeLevel} (${item.displayBaseRange})`);
-  if (item.durationLevel > 0) lines.push(`Duration: Level ${item.durationLevel} (${item.displayDuration})`);
+  if (item.durationConcentration) lines.push(`Duration: Concentration (0 PCP - see Help for the upkeep/Discipline check mechanic)`);
+  else if (item.durationLevel > 0) lines.push(`Duration: Level ${item.durationLevel} (${item.displayDuration})`);
   if (item.targetsLevel > 0) lines.push(`Targets: Level ${item.targetsLevel} (${item.displayTargets})`);
   if (item.areaShape && item.areaLevel > 0) lines.push(`Area: Level ${item.areaLevel} (${item.displayArea})`);
-  if (item.healthDamageLevel > 0) lines.push(`Health Damage: Level ${item.healthDamageLevel}`);
-  if (item.resolveDamageLevel > 0) lines.push(`Resolve Damage: Level ${item.resolveDamageLevel}`);
-  if (item.maintenanceLevel > 0) lines.push(`Maintenance: ${item.maintenanceLevel} Action(s)/turn (refunds ${stats.refund} PCP)`);
-  lines.push(`Casting Time: ${item.displayCastingTime}`);
+  if (item.lineOfSightOnly) lines.push(`Limitation: Line of Sight Only (refunds ${LINE_OF_SIGHT_ONLY_REFUND} PCP)`);
+  if (item.opposed) lines.push(`Limitation: Opposed (refunds ${OPPOSED_REFUND} PCP)`);
+  if (item.eyeLock) lines.push(`Limitation: Eye Lock (refunds ${EYE_LOCK_REFUND} PCP)`);
+  if (item.backlash) lines.push(`Limitation: Backlash (refunds ${BACKLASH_REFUND} PCP)`);
+  lines.push(`Casting Time: ${item.displayCastingTime}` + (stats.castingTimeRefund > 0 ? ` (Limitation - refunds ${stats.castingTimeRefund} PCP)` : ""));
   if (stats.overBudget) lines.push(`OVER BUDGET by ${stats.netCost - stats.pcpBudget} PCP`);
 
   let html = lines.map((l) => `<div class="stats-line">${esc(l)}</div>`).join("");
+
   if (item.description.trim()) {
     html += `<div class="stats-description">${esc(item.description)}</div>`;
   }
@@ -404,6 +553,19 @@ function buildStatisticsHTML(item, stats) {
 function updateComputedUI(item) {
   el("fAreaLevel").disabled = !item.areaShape;
 
+  const ctMin = minCastingTimeLevel(item.areaShape, item.areaLevel);
+  el("fCastingTimeLevel").value = Math.max(item.castingTimeLevel, ctMin);
+  const ctOption0 = el("fCastingTimeLevel").querySelector('option[value="0"]');
+  if (ctOption0) ctOption0.disabled = ctMin > 0;
+  // Level 1 (2 Combat Actions) only refunds PCP when it's NOT this
+  // Psiono's own required minimum - its option text updates live as Area
+  // is purchased/removed (see castingTimeRefundFor in data.js).
+  const ctOption1 = el("fCastingTimeLevel").querySelector('option[value="1"]');
+  if (ctOption1) {
+    const lvl1Refund = castingTimeRefundFor(1, ctMin);
+    ctOption1.textContent = CASTING_TIME_OPTIONS[1].label + (lvl1Refund > 0 ? ` (refunds ${lvl1Refund} PCP)` : "");
+  }
+
   el("domainDesc").textContent = item.domainDef ? item.domainDef.desc : "";
 
   const stats = item.stats;
@@ -412,18 +574,24 @@ function updateComputedUI(item) {
   el("sResolveCost").textContent = stats.resolveCost;
 
   el("statisticsComputed").textContent =
-    `Potency ${stats.potencyCost} + Base Range ${stats.baseRangeCost} + Duration ${stats.durationCost} + ` +
-    `Targets ${stats.targetsCost} + Area ${stats.areaCost} + Health Damage ${stats.healthDamageCost} + ` +
-    `Resolve Damage ${stats.resolveDamageCost} = ${stats.totalCost} PCP total` +
-    (stats.refund > 0 ? ` - ${stats.refund} PCP Maintenance refund = ${stats.netCost} PCP net` : "");
+    `Ability ${stats.abilityCost} + Base Range ${stats.baseRangeCost} + Duration ${stats.durationCost} + ` +
+    `Targets ${stats.targetsCost} + Area ${stats.areaCost} = ${stats.totalCost} PCP total` +
+    (stats.refund > 0 ? ` - ${stats.refund} PCP Limitation refund = ${stats.netCost} PCP net` : "");
 
-  el("maintenanceComputed").textContent = item.maintenanceLevel > 0
-    ? (stats.refund > 0
-      ? `${item.maintenanceLevel} Combat Action(s)/turn to sustain - refunds ${stats.refund} PCP.`
-      : `${item.maintenanceLevel} Combat Action(s)/turn chosen, but no refund yet - Duration must extend beyond the first turn (Level 2+).`)
-    : "No Maintenance purchased - the effect lasts its full Duration without further effort.";
+  const limitationNotes = [];
+  if (item.lineOfSightOnly) limitationNotes.push(`Line of Sight Only: refunds ${LINE_OF_SIGHT_ONLY_REFUND} PCP.`);
+  if (item.opposed) limitationNotes.push(`Opposed: refunds ${OPPOSED_REFUND} PCP.`);
+  if (item.eyeLock) limitationNotes.push(`Eye Lock: refunds ${EYE_LOCK_REFUND} PCP.`);
+  if (item.backlash) limitationNotes.push(`Backlash: refunds ${BACKLASH_REFUND} PCP.`);
+  if (stats.castingTimeRefund > 0) {
+    limitationNotes.push(`Casting Time (${castingTimeLabel(stats.castingTimeLevelEffective)}): refunds ${stats.castingTimeRefund} PCP.`);
+  }
+  el("limitationsComputed").textContent = limitationNotes.length > 0
+    ? limitationNotes.join(" ")
+    : "No Limitation purchased.";
 
-  el("castingTimeComputed").textContent = `Computed: ${defaultCastingTime(item.areaShape, item.areaLevel)}`;
+  el("concentrationComputed").hidden = !item.durationConcentration;
+  if (item.durationConcentration) el("concentrationComputed").textContent = CONCENTRATION_NOTE;
 
   el("statsHeading").textContent = item.psionoTitle;
   el("statisticsBlock").innerHTML = buildStatisticsHTML(item, stats);

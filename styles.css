@@ -614,7 +614,14 @@ h3 {
   display: none;
 }
 
-label {
+/* .ability-entries-label is a plain <div>, not a <label> - it wraps several
+   interactive controls (selects, inputs, a button), and a <label> forwards
+   any click inside its box to the first labelable descendant, so clicking
+   its heading text (or whitespace near one control) was silently
+   activating a different, arbitrary control. It still wants the same
+   heading look, so it's included here. */
+label,
+.ability-entries-label {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -636,17 +643,75 @@ label {
   color: var(--text);
 }
 
-/* WSPB v2's Operations multi-select: a wrapping row of plain checkboxes
-   under their own label, distinct from .field-grid's input columns. */
-.operations-label { margin-bottom: 14px; }
-.checkbox-group {
+/* WSPB's Ability: a repeatable list of Type+Level rows (any Psiono can
+   combine several, e.g. Disadvantage + Stun; costs add up) instead of one
+   fixed pair of selects. */
+.ability-entries-label { margin-bottom: 14px; }
+.ability-entries {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 6px;
 }
-.checkbox-group .checkbox-label {
+.ability-entry-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ability-entry-main {
+  /* flex, not a fixed-column grid - Restore adds a 4th control (its
+     Restore Magnitude select) only for that one Ability Type, so the
+     number of children varies row to row. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.ability-entry-main select {
+  flex: 1 1 140px;
+}
+.ability-entry-main .btn-remove-entry {
+  flex: 0 0 auto;
+}
+.ability-entry-row select {
   text-transform: none;
+}
+/* Advantage/Disadvantage name a specific skill, Detect a category (One
+   Shot Advantage/Disadvantage don't - they apply to any Task Check) -
+   shown as a second line in that row. */
+.abilityEntryDetail {
+  width: 100%;
+  text-transform: none;
+}
+.btn-remove-entry {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0;
+}
+.btn-remove-entry:hover {
+  border-color: var(--red, #d44);
+  color: var(--red, #d44);
+}
+.btn-add-entry {
+  align-self: flex-start;
+  border-radius: 6px;
+  background: transparent;
+  border-color: var(--blue);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  padding: 6px 12px;
+}
+.btn-add-entry:hover {
+  background: var(--blue);
+  color: var(--ink);
 }
 
 .help-list {
