@@ -303,8 +303,9 @@ Still mirrors WSHB's shell for everything *except* the ruleset itself:
   HTML/change handler, `abilityEntryDisplay()`, and the generic
   fixed-Level correction in `PsionoData.fromJSON`) now goes through
   these instead. "affliction" ends one instance of a named affliction
-  (`entry.detail`, e.g. poison, disease, Daze, Stun, Sleep) - any
-  Health/Resolve already lost is restored separately, not automatically.
+  (`entry.detail`, e.g. Daze, Stun, Sleep - poison and disease moved
+  under Transform) - any Health/Resolve already lost is restored
+  separately, not automatically.
   "sense" restores one named impaired/lost sense (`entry.detail`, e.g.
   sight, hearing). "limb" regrows a missing limb or restores function to
   a disabled one. "life" returns a deceased target to life with 1 Health

@@ -260,8 +260,8 @@ function minCastingTimeLevel(areaShape, areaLevel) {
 //   another recipient's lost Resolve per Ability Level, subject to the
 //   same limits - usable only on another target, never the Psionisto
 //   himself. Affliction (Level 2 only, 3 PCP) ends one instance of a
-//   named affliction (e.g. poison, disease, Daze, Stun, Sleep) chosen
-//   via `entry.detail` - any Health/Resolve already lost must be
+//   named affliction (e.g. Daze, Stun, Sleep - poison and disease moved
+//   under Transform) chosen via `entry.detail` - any Health/Resolve already lost must be
 //   restored separately. Sense (Level 4 only, 10 PCP) restores one
 //   impaired or lost sense named via `entry.detail` (e.g. sight for
 //   Remove Blindness, hearing for Remove Deafness). Limb (Level 6 only,
@@ -500,7 +500,7 @@ function restoreKindNeedsDetail(restoreKind) {
   return RESTORE_KIND_NEEDS_DETAIL.includes(restoreKind);
 }
 const RESTORE_KIND_DETAIL_PLACEHOLDERS = {
-  affliction: "Affliction to end (poison, disease, Daze, Stun, Sleep...)...",
+  affliction: "Affliction to end (Daze, Stun, Sleep...)...",
   sense: "Sense to restore (sight, hearing...)...",
 };
 function restoreKindDetailPlaceholder(restoreKind) {
