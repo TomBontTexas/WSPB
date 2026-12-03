@@ -597,6 +597,26 @@ h3 {
 .field-grid.name-field {
   grid-template-columns: minmax(220px, 360px);
 }
+/* Same pill look as fieldset <legend> (Classification, etc.), but for a
+   plain label's text - Name isn't inside its own fieldset, just a label. */
+.field-pill-label {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: var(--blue);
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.name-input {
+  font-size: 19px;
+  font-weight: 700;
+}
 
 /* Health/Resolve/SR/DR/Move/Max Load: six short static readouts meant to sit
    on one line, so the columns are much narrower than the default field-grid
