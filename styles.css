@@ -238,6 +238,29 @@ button.danger:hover { background: var(--danger); border-color: var(--danger); co
 .help-view {
   margin: 14px;
 }
+.help-view h2 {
+  margin: 20px 0 10px;
+  font-size: 16px;
+}
+.help-view h3 {
+  margin-top: 22px;
+}
+.help-view h4 {
+  margin: 14px 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+.help-view p {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.help-view .help-list {
+  margin-top: 4px;
+}
 
 .sidebar {
   position: relative;
