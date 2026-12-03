@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WSPB - Warp Space Psionoj Builder</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#10024;</text></svg>">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=0.05.00">
 <script>/* Visit counter for the card on tombonttexas.github.io: once per browser tab, only on the live site. */
 try { if (location.hostname === "tombonttexas.github.io" && !sessionStorage.getItem("visitCounted-wspb")) { sessionStorage.setItem("visitCounted-wspb", "1"); fetch("https://abacus.jasoncameron.dev/hit/tombonttexas-github-io/wspb").catch(function () {}); } } catch (e) {}</script>
 </head>
@@ -222,7 +222,7 @@ try { if (location.hostname === "tombonttexas.github.io" && !sessionStorage.getI
     <ul class="help-list">
       <li><strong>Influence 1</strong> (Lv1, 1 PCP) - calms fear/anger/agitation; target still chooses his own response.</li>
       <li><strong>Influence 2</strong> (Lv2, 3 PCP) - target treats the Psionisto as a trusted friend; may still refuse requests.</li>
-      <li><strong>Influence 3</strong> (Lv4, 10 PCP) - compels one simple command ("Sleep," "Stop," "Come here"...); resists anything clearly endangering him or his allies. Absorbed the old standalone Sleep Ability.</li>
+      <li><strong>Influence 3</strong> (Lv4, 10 PCP) - compels one simple command ("Sleep," "Stop," "Come here"...); resists anything clearly endangering him or his allies.</li>
       <li><strong>Influence 4</strong> (Lv6, 21 PCP) - compels successive commands even against danger/instinct/allies; may refuse only one leading to certain death.</li>
       <li><strong>Influence 5</strong> (Lv8, 36 PCP) - full direct control of the target's deliberate actions, even at the cost of his life.</li>
     </ul>
@@ -271,17 +271,16 @@ try { if (location.hostname === "tombonttexas.github.io" && !sessionStorage.getI
     </ul>
 
     <h4>Restore</h4>
-    <p>Merges the old Heal Body/Heal Mind into one Type; pick a Restore Magnitude to set its permitted range.</p>
+    <p>Pick a Restore Magnitude to set the permitted range.</p>
     <ul class="help-list">
       <li><strong>Health</strong> (mag 1-10) - restores up to 1 lost Health per Level, within the recipient's normal maximum.</li>
       <li><strong>Resolve</strong> (mag 1-10) - same for Resolve; another target only, never the Psionisto himself.</li>
-      <li><strong>Affliction</strong> (mag 2, 3 PCP) - ends one named affliction (Daze, Stun, Sleep...; poison and disease are cured via Transform instead); lost Health/Resolve still needs separate healing.</li>
+      <li><strong>Affliction</strong> (mag 2, 3 PCP) - ends one named affliction (Daze, Stun, Sleep...); lost Health/Resolve still needs separate healing.</li>
       <li><strong>Sense</strong> (mag 4, 10 PCP) - restores one named impaired or lost sense.</li>
       <li><strong>Limb</strong> (mag 6, 21 PCP) - regrows a missing limb or restores a disabled one.</li>
       <li><strong>Life, Temporary</strong> (mag 8, 36 PCP) - revives a deceased target with 1 Health; the GM decides if/when he can die again.</li>
       <li><strong>Life, Permanent</strong> (mag 10, 55 PCP) - same, but the revival doesn't expire.</li>
     </ul>
-    <p>(Daze/Stun as inflicted conditions were retired - no longer purchasable; still curable via Affliction above.)</p>
 
     <h4>Movement &amp; Control</h4>
     <ul class="help-list">
@@ -316,7 +315,6 @@ try { if (location.hostname === "tombonttexas.github.io" && !sessionStorage.getI
       <li><strong>Backlash</strong> (1 PCP) - a failed cast deals Resolve Damage = Tier to the Psionisto, ignoring SR.</li>
       <li><strong>Casting Time</strong> (0-7 PCP) - longer casting refunds more; an Area of Effect requires at least 2 Combat Actions (no refund at that minimum). Interrupted casting fails; Duration begins the instant it completes, regardless of length, with no extra Resolve.</li>
     </ul>
-    <p>(Maintenance was replaced by Concentration above; Non-Sentient and Manifestation Time were retired, the latter merged into Casting Time.)</p>
 
     <h3>Learned vs. Ad Hoc</h3>
     <p>Hero-side distinction, not tracked here. <strong>Learned</strong>: studied, passed a Liberal Arts Task Check vs. TN (Tier &times; 5). <strong>Ad Hoc</strong>: built on the fly, casts at +1 Disadvantage.</p>
@@ -324,10 +322,10 @@ try { if (location.hostname === "tombonttexas.github.io" && !sessionStorage.getI
 
 </div>
 
-<script src="version.js?v=1"></script>
-<script src="update-banner.js?v=1"></script>
-<script src="data.js?v=1"></script>
-<script src="model.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="version.js?v=0.05.00"></script>
+<script src="update-banner.js?v=0.05.00"></script>
+<script src="data.js?v=0.05.00"></script>
+<script src="model.js?v=0.05.00"></script>
+<script src="app.js?v=0.05.00"></script>
 </body>
 </html>

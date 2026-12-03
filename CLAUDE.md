@@ -13,6 +13,14 @@ Psiono, not a whole Hero.
   automatically carry over here (or vice versa) - port manually if wanted.
 - `serve.py` - no-cache static file server. `py serve.py [port]`, default
   **8936** (WSHB uses 8935 - different port so both can run at once).
+- `WSPB.html`'s own `?v=...` query strings (on `styles.css` and every
+  `<script src>`) must be bumped to match `version.js` on every release.
+  GitHub Pages serves static assets with `Cache-Control: max-age=600`, and
+  a plain `location.reload()` (what the update-banner's "Refresh Now"
+  button calls) does NOT revalidate sub-resources whose URL hasn't
+  changed - confirmed via CDP (`Network.requestServedFromCache`) that a
+  reload serves `data.js`/`app.js`/etc. straight from disk cache within
+  that window. Only a changed query string forces a real re-fetch.
 - `../Warp Space Psionikaj v2.docx` (project root, one level up from this
   `web/` folder) - **the actual design spec**. Every Domain and
   Construction Statistic table/formula in `data.js` is a direct
